@@ -1,16 +1,31 @@
-import { Navigate, Route, Routes } from "react-router-dom";
-import { useAuth } from "./context/AuthContext";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { useAuth, homePath, STAFF_ROLES } from "./context/AuthContext";
+
 import Layout from "./components/Layout";
+import PublicLayout from "./components/PublicLayout";
+import PublicHome from "./pages/PublicHome";
 import Login from "./pages/Login";
+import Register from "./pages/Register";
+
 import Dashboard from "./pages/Dashboard";
 import ComingSoon from "./pages/ComingSoon";
 import {
   PatientsPage, AppointmentsPage, DoctorsPage, DepartmentsPage, BedsPage, PharmacyPage,
 } from "./pages/resources";
 
-function Protected({ children }) {
+import PortalLayout from "./pages/portal/PortalLayout";
+import PortalHome from "./pages/portal/PortalHome";
+import BookAppointment from "./pages/portal/BookAppointment";
+import MyAppointments from "./pages/portal/MyAppointments";
+import Profile from "./pages/portal/Profile";
+
+// Not signed in -> /login (and come back after). Wrong role -> that user's own home.
+function RequireRole({ roles, children }) {
   const { user } = useAuth();
-  return user ? children : <Navigate to="/login" replace />;
+  const location = useLocation();
+  if (!user) return <Navigate to="/login" state={{ from: location.pathname + location.search }} replace />;
+  if (!roles.includes(user.role)) return <Navigate to={homePath(user)} replace />;
+  return children;
 }
 
 const SOON = [
@@ -21,9 +36,24 @@ const SOON = [
 export default function App() {
   return (
     <Routes>
-      <Route path="/login" element={<Login />} />
-      <Route element={<Protected><Layout /></Protected>}>
-        <Route index element={<Dashboard />} />
+      {/* 1. Public: anyone */}
+      <Route element={<PublicLayout />}>
+        <Route index element={<PublicHome />} />
+        <Route path="login" element={<Login />} />
+        <Route path="register" element={<Register />} />
+
+        {/* 2. Patient portal */}
+        <Route path="portal" element={<RequireRole roles={["patient"]}><PortalLayout /></RequireRole>}>
+          <Route index element={<PortalHome />} />
+          <Route path="book" element={<BookAppointment />} />
+          <Route path="appointments" element={<MyAppointments />} />
+          <Route path="profile" element={<Profile />} />
+        </Route>
+      </Route>
+
+      {/* 3. Staff / admin */}
+      <Route element={<RequireRole roles={STAFF_ROLES}><Layout /></RequireRole>}>
+        <Route path="dashboard" element={<Dashboard />} />
         <Route path="patients" element={<PatientsPage />} />
         <Route path="appointments" element={<AppointmentsPage />} />
         <Route path="doctors" element={<DoctorsPage />} />
@@ -34,6 +64,7 @@ export default function App() {
           <Route key={path} path={path} element={<ComingSoon title={title} />} />
         ))}
       </Route>
+
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

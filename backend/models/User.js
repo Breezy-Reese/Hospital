@@ -4,13 +4,15 @@ const bcrypt = require("bcryptjs");
 const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
-    email: { type: String, required: true, unique: true, lowercase: true },
+    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     password: { type: String, required: true, minlength: 6, select: false },
     role: {
       type: String,
-      enum: ["admin", "doctor", "nurse", "receptionist", "pharmacist"],
+      enum: ["admin", "doctor", "nurse", "receptionist", "pharmacist", "patient"],
       default: "receptionist",
     },
+    // Only set for role "patient": links the login to exactly one patient record
+    patient: { type: mongoose.Schema.Types.ObjectId, ref: "Patient", default: null },
   },
   { timestamps: true }
 );

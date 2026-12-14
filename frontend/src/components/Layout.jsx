@@ -1,13 +1,13 @@
 import { useState } from "react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard, Users, CalendarDays, Stethoscope, Building2, BedDouble, Receipt,
-  Pill, FlaskConical, Boxes, UserCog, BarChart3, Settings, Search, Bell, Menu, LogOut, HeartPulse,
+  Pill, FlaskConical, Boxes, UserCog, BarChart3, Settings, Search, Bell, Menu, LogOut, HeartPulse, Globe,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
 const NAV = [
-  { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
+  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, end: true },
   { to: "/patients", label: "Patients", icon: Users },
   { to: "/appointments", label: "Appointments", icon: CalendarDays },
   { to: "/doctors", label: "Doctors", icon: Stethoscope },
@@ -66,6 +66,9 @@ export default function Layout() {
             </NavLink>
           ))}
         </nav>
+        <Link to="/" className="flex items-center gap-3 border-t border-white/10 px-5 py-3 text-sm font-semibold text-slate-300 hover:bg-white/10">
+          <Globe className="h-[18px] w-[18px]" /> Public site
+        </Link>
       </aside>
 
       <div className="lg:pl-60">

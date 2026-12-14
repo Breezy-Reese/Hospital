@@ -9,9 +9,16 @@ const Bed = require("./models/Bed");
 const Medicine = require("./models/Medicine");
 
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const at = (days) => {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  d.setHours(12, 0, 0, 0);
+  return d;
+};
 
 (async () => {
   await mongoose.connect(process.env.MONGO_URI);
+  // WARNING: this wipes these collections. Don't run it on data you want to keep.
   await Promise.all([User, Department, Doctor, Patient, Appointment, Bed, Medicine].map((m) => m.deleteMany()));
 
   await User.create({ name: "Admin", email: "admin@hospital.com", password: "admin123", role: "admin" });
@@ -29,7 +36,6 @@ const pick = (a) => a[Math.floor(Math.random() * a.length)];
     { name: "Dr. L. Otieno", department: byName["General Medicine"]._id },
   ]);
 
-  // 120 beds, ~75% occupied
   const beds = [];
   for (let i = 1; i <= 120; i++) {
     beds.push({
@@ -40,7 +46,6 @@ const pick = (a) => a[Math.floor(Math.random() * a.length)];
   }
   await Bed.insertMany(beds);
 
-  // Patients spread across departments + last 7 days for the trend line
   const deptWeights = [["General Medicine", 64], ["Cardiology", 42], ["Orthopedics", 36], ["Pediatrics", 28], ["Gynecology", 21]];
   const patients = [];
   for (const [name, n] of deptWeights) {
@@ -76,12 +81,26 @@ const pick = (a) => a[Math.floor(Math.random() * a.length)];
     })
   );
 
+  // Demo patient account for the patient portal
+  const demo = await Patient.create({
+    name: "Demo Patient", email: "patient@hospital.com", phone: "0700000000",
+    age: 30, gender: "female", department: byName["General Medicine"]._id,
+  });
+  await User.create({
+    name: "Demo Patient", email: "patient@hospital.com", password: "patient123",
+    role: "patient", patient: demo._id,
+  });
+  await Appointment.insertMany([
+    { patient: demo._id, doctor: doctors[4]._id, department: doctors[4].department, date: at(2), time: "10:00 AM", status: "scheduled" },
+    { patient: demo._id, doctor: doctors[0]._id, department: doctors[0].department, date: at(-5), time: "02:30 PM", status: "completed" },
+  ]);
+
   await Medicine.insertMany([
     { name: "Paracetamol 500mg", stock: 340, price: 5 },
     { name: "Amoxicillin 250mg", stock: 18, price: 12 },
     { name: "Ibuprofen 400mg", stock: 220, price: 8 },
   ]);
 
-  console.log("Seeded. Login: admin@hospital.com / admin123");
+  console.log("Seeded.\n  Staff:   admin@hospital.com / admin123\n  Patient: patient@hospital.com / patient123");
   process.exit(0);
 })();

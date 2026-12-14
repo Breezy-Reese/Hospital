@@ -4,6 +4,9 @@ import { api } from "../api";
 const Ctx = createContext(null);
 export const useAuth = () => useContext(Ctx);
 
+export const STAFF_ROLES = ["admin", "doctor", "nurse", "receptionist", "pharmacist"];
+export const homePath = (u) => (u?.role === "patient" ? "/portal" : "/dashboard");
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
     try {
@@ -13,11 +16,19 @@ export function AuthProvider({ children }) {
     }
   });
 
-  async function login(email, password) {
-    const data = await api("/auth/login", { method: "POST", body: { email, password } });
+  function store(data) {
     localStorage.setItem("hms_token", data.token);
     localStorage.setItem("hms_user", JSON.stringify(data.user));
     setUser(data.user);
+    return data.user;
+  }
+
+  async function login(email, password) {
+    return store(await api("/auth/login", { method: "POST", body: { email, password } }));
+  }
+
+  async function signup(payload) {
+    return store(await api("/auth/register-patient", { method: "POST", body: payload }));
   }
 
   function logout() {
@@ -26,5 +37,5 @@ export function AuthProvider({ children }) {
     setUser(null);
   }
 
-  return <Ctx.Provider value={{ user, login, logout }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ user, login, signup, logout }}>{children}</Ctx.Provider>;
 }
