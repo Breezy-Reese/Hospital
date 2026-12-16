@@ -8,6 +8,7 @@ module.exports = mongoose.model(
       department: { type: mongoose.Schema.Types.ObjectId, ref: "Department", required: true },
       phone: String,
       email: String,
+      photo: String, // optional image URL shown on the public site
       status: { type: String, enum: ["active", "on_leave", "inactive"], default: "active" },
     },
     { timestamps: true }

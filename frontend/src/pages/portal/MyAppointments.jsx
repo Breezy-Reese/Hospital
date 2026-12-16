@@ -62,7 +62,7 @@ export default function MyAppointments() {
         </p>
       )}
       {error && <p className="rounded-lg bg-pink-100 px-3 py-2 text-sm text-pink-700" role="alert">{error}</p>}
-      {!items && !error && <p className="text-slate-300">Loading…</p>}
+      {!items && !error && <p className="text-slate-500">Loading…</p>}
 
       {items && (
         <>

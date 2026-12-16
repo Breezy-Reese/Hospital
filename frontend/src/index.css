@@ -12,4 +12,12 @@ body { @apply bg-ink-950 font-sans text-slate-100 antialiased; }
   .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400; }
   .btn-primary { @apply btn bg-gradient-to-r from-violet-600 to-indigo-500 text-white hover:brightness-110 disabled:opacity-60; }
   .btn-ghost { @apply btn bg-slate-200 text-ink-900 hover:bg-slate-300; }
+
+  /* Public site + patient portal: light, calm, teal (staff dashboard keeps the dark navy look) */
+  .public-theme { font-family: "Figtree", "Manrope", system-ui, sans-serif; }
+  .public-theme .card { @apply bg-white text-[#0f2f38] shadow-sm shadow-slate-900/5 ring-1 ring-slate-200; }
+  .public-theme .btn { @apply focus-visible:outline-teal-600; }
+  .public-theme .btn-primary { @apply bg-none bg-teal-700 text-white hover:bg-teal-800 hover:brightness-100; }
+  .public-theme .btn-ghost { @apply bg-white text-[#0f2f38] ring-1 ring-slate-300 hover:bg-slate-50; }
+  .public-theme .input { @apply focus:border-teal-600 focus:ring-teal-600/30; }
 }

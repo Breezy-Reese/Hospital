@@ -61,6 +61,7 @@ const doctors = {
     { name: "department", label: "Department", required: true, optionsFrom: "departments" },
     { name: "phone", label: "Phone" },
     { name: "email", label: "Email", type: "email" },
+    { name: "photo", label: "Photo URL (optional)", type: "url" },
     { name: "status", label: "Status", options: ["active", "on_leave", "inactive"] },
   ],
 };

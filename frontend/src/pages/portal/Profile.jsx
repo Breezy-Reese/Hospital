@@ -34,7 +34,7 @@ export default function Profile() {
     }
   }
 
-  if (!form) return error ? <p className="rounded-lg bg-pink-100 px-3 py-2 text-sm text-pink-700" role="alert">{error}</p> : <p className="text-slate-300">Loading…</p>;
+  if (!form) return error ? <p className="rounded-lg bg-pink-100 px-3 py-2 text-sm text-pink-700" role="alert">{error}</p> : <p className="text-slate-500">Loading…</p>;
 
   return (
     <form onSubmit={onSubmit} className="card max-w-xl space-y-4 p-6">

@@ -32,7 +32,7 @@ export default function Login() {
     <div className="grid min-h-[70vh] place-items-center">
       <form onSubmit={onSubmit} className="card w-full max-w-sm space-y-4 p-7">
         <div className="flex items-center gap-2">
-          <HeartPulse className="h-8 w-8 text-violet-600" />
+          <HeartPulse className="h-8 w-8 text-teal-600" />
           <h1 className="text-xl font-extrabold">Sign in</h1>
         </div>
         <p className="text-sm text-slate-600">Patients and hospital staff use the same sign-in.</p>
@@ -47,7 +47,7 @@ export default function Login() {
         {error && <p className="rounded-lg bg-pink-100 px-3 py-2 text-sm text-pink-700" role="alert">{error}</p>}
         <button className="btn-primary w-full" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
         <p className="text-center text-sm text-slate-600">
-          New patient? <Link to="/register" className="font-bold text-violet-600 hover:underline">Create an account</Link>
+          New patient? <Link to="/register" className="font-bold text-teal-600 hover:underline">Create an account</Link>
         </p>
       </form>
     </div>

@@ -39,16 +39,26 @@ exports.overview = async (req, res, next) => {
     res.json({
       hospital: hospitalInfo(),
       stats: { doctors: doctors.length, bedsAvailable },
-      departments: departments.map((d) => ({
-        id: d._id,
-        name: d.name,
-        description: d.description || "",
-        doctors: docsByDept[String(d._id)] || 0,
-        appointmentsToday: apptByDept[String(d._id)] || 0,
-      })),
+      departments: departments.map((d) => {
+        const id = String(d._id);
+        const docs = docsByDept[id] || 0;
+        const booked = apptByDept[id] || 0;
+        // Real capacity: every active doctor offers SLOTS.length bookable slots a day.
+        const slotsTotal = docs * SLOTS.length;
+        return {
+          id: d._id,
+          name: d.name,
+          description: d.description || "",
+          doctors: docs,
+          appointmentsToday: booked,
+          slotsTotal,
+          slotsOpen: Math.max(0, slotsTotal - booked),
+        };
+      }),
       doctors: doctors.map((d) => ({
         id: d._id,
         name: d.name,
+        photo: d.photo || "",
         department: d.department ? { id: d.department._id, name: d.department.name } : null,
       })),
     });

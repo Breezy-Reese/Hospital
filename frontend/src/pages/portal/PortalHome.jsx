@@ -47,7 +47,7 @@ export default function PortalHome() {
         <Link to="/portal/book" className="flex h-24 flex-col items-center justify-center gap-2 rounded-xl bg-sky-200 text-sm font-bold text-sky-800 transition hover:brightness-95">
           <CalendarPlus className="h-6 w-6" /> Book an appointment
         </Link>
-        <Link to="/portal/appointments" className="flex h-24 flex-col items-center justify-center gap-2 rounded-xl bg-violet-200 text-sm font-bold text-violet-800 transition hover:brightness-95">
+        <Link to="/portal/appointments" className="flex h-24 flex-col items-center justify-center gap-2 rounded-xl bg-teal-200 text-sm font-bold text-teal-800 transition hover:brightness-95">
           <CalendarDays className="h-6 w-6" /> My appointments
         </Link>
       </div>

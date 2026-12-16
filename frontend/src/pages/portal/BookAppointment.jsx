@@ -60,7 +60,7 @@ export default function BookAppointment() {
     }
   }
 
-  if (!overview && !error) return <p className="text-slate-300">Loading…</p>;
+  if (!overview && !error) return <p className="text-slate-500">Loading…</p>;
 
   return (
     <form onSubmit={onSubmit} className="card max-w-2xl space-y-5 p-6">
@@ -105,8 +105,8 @@ export default function BookAppointment() {
                     s.booked
                       ? "cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400 line-through"
                       : time === s.time
-                      ? "border-violet-600 bg-violet-600 text-white"
-                      : "border-slate-300 bg-white hover:border-violet-500"
+                      ? "border-teal-600 bg-teal-600 text-white"
+                      : "border-slate-300 bg-white hover:border-teal-500"
                   }`}
                 >
                   {s.time}

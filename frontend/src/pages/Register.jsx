@@ -31,7 +31,7 @@ export default function Register() {
     <div className="grid place-items-center py-6">
       <form onSubmit={onSubmit} className="card w-full max-w-md space-y-4 p-7">
         <div className="flex items-center gap-2">
-          <HeartPulse className="h-8 w-8 text-violet-600" />
+          <HeartPulse className="h-8 w-8 text-teal-600" />
           <h1 className="text-xl font-extrabold">Create a patient account</h1>
         </div>
         <label className="block text-sm font-semibold">
@@ -74,7 +74,7 @@ export default function Register() {
         {error && <p className="rounded-lg bg-pink-100 px-3 py-2 text-sm text-pink-700" role="alert">{error}</p>}
         <button className="btn-primary w-full" disabled={busy}>{busy ? "Creating account…" : "Create account"}</button>
         <p className="text-center text-sm text-slate-600">
-          Already registered? <Link to="/login" className="font-bold text-violet-600 hover:underline">Sign in</Link>
+          Already registered? <Link to="/login" className="font-bold text-teal-600 hover:underline">Sign in</Link>
         </p>
       </form>
     </div>
