@@ -4,6 +4,8 @@ const TABS = [
   { to: "/portal", label: "Overview", end: true },
   { to: "/portal/book", label: "Book appointment" },
   { to: "/portal/appointments", label: "My appointments" },
+  { to: "/portal/records", label: "My records" },
+  { to: "/portal/lab-results", label: "Lab results" },
   { to: "/portal/profile", label: "Profile" },
 ];
 

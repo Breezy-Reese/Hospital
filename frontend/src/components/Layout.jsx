@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard, Users, CalendarDays, Stethoscope, Building2, BedDouble, Receipt,
-  Pill, FlaskConical, Boxes, UserCog, BarChart3, Settings, Search, Bell, Menu, LogOut, HeartPulse, Globe,
+  Pill, FlaskConical, Boxes, UserCog, BarChart3, Settings, Search, Bell, Menu, LogOut, HeartPulse, Globe, FileText,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
@@ -10,14 +10,15 @@ const NAV = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, end: true },
   { to: "/patients", label: "Patients", icon: Users },
   { to: "/appointments", label: "Appointments", icon: CalendarDays },
+  { to: "/records", label: "Medical Records", icon: FileText, roles: ["admin", "doctor", "nurse"] },
   { to: "/doctors", label: "Doctors", icon: Stethoscope },
   { to: "/departments", label: "Departments", icon: Building2 },
   { to: "/beds", label: "Ward & Beds", icon: BedDouble },
   { to: "/billing", label: "Billing", icon: Receipt },
   { to: "/pharmacy", label: "Pharmacy", icon: Pill },
-  { to: "/lab-reports", label: "Lab Reports", icon: FlaskConical },
+  { to: "/lab-reports", label: "Lab Reports", icon: FlaskConical, roles: ["admin", "doctor", "nurse"] },
   { to: "/inventory", label: "Inventory", icon: Boxes },
-  { to: "/staff", label: "Staff", icon: UserCog },
+  { to: "/staff", label: "Staff", icon: UserCog, roles: ["admin"] },
   { to: "/reports", label: "Reports", icon: BarChart3 },
   { to: "/settings", label: "Settings", icon: Settings },
 ];
@@ -47,7 +48,7 @@ export default function Layout() {
           <span className="text-lg font-extrabold leading-tight">Hospital<br />Management</span>
         </div>
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-4">
-          {NAV.map(({ to, label, icon: Icon, end }) => (
+          {NAV.filter((n) => !n.roles || n.roles.includes(user?.role)).map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}

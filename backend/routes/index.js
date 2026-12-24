@@ -4,6 +4,7 @@ const crud = require("../controllers/crud");
 const auth = require("../controllers/authController");
 const pub = require("../controllers/publicController");
 const portal = require("../controllers/portalController");
+const staffUsers = require("../controllers/staffController");
 const { getDashboard } = require("../controllers/dashboardController");
 
 const Patient = require("../models/Patient");
@@ -12,6 +13,8 @@ const Department = require("../models/Department");
 const Appointment = require("../models/Appointment");
 const Bed = require("../models/Bed");
 const Medicine = require("../models/Medicine");
+const Record = require("../models/Record");
+const LabReport = require("../models/LabReport");
 
 const STAFF = ["admin", "doctor", "nurse", "receptionist", "pharmacist"];
 const staff = [protect, authorize(...STAFF)];
@@ -31,16 +34,24 @@ router.get("/auth/me", protect, auth.me);
 router.get("/portal/me", ...patientOnly, portal.getMe);
 router.put("/portal/me", ...patientOnly, portal.updateMe);
 router.get("/portal/appointments", ...patientOnly, portal.listAppointments);
+router.get("/portal/records", ...patientOnly, portal.listRecords);
+router.get("/portal/lab-reports", ...patientOnly, portal.listLabReports);
 router.post("/portal/appointments", ...patientOnly, portal.book);
 router.patch("/portal/appointments/:id/cancel", ...patientOnly, portal.cancel);
 
 /* ---------- 3. Staff / admin ---------- */
 router.get("/dashboard", ...staff, getDashboard);
 
-const resource = (path, Model, opts, writers = ["admin"]) => {
+// Staff login accounts: admin only
+router.get("/users", protect, authorize("admin"), staffUsers.list);
+router.post("/users", protect, authorize("admin"), staffUsers.create);
+router.put("/users/:id", protect, authorize("admin"), staffUsers.update);
+router.delete("/users/:id", protect, authorize("admin"), staffUsers.remove);
+
+const resource = (path, Model, opts, writers = ["admin"], readers = STAFF) => {
   const c = crud(Model, opts);
-  router.get(`/${path}`, ...staff, c.list);
-  router.get(`/${path}/:id`, ...staff, c.get);
+  router.get(`/${path}`, protect, authorize(...readers), c.list);
+  router.get(`/${path}/:id`, protect, authorize(...readers), c.get);
   router.post(`/${path}`, protect, authorize(...writers), c.create);
   router.put(`/${path}/:id`, protect, authorize(...writers), c.update);
   router.delete(`/${path}/:id`, protect, authorize("admin"), c.remove);
@@ -57,5 +68,21 @@ resource(
 );
 resource("beds", Bed, { populate: ["patient"], searchFields: ["ward", "number"] }, ["admin", "nurse"]);
 resource("medicines", Medicine, {}, ["admin", "pharmacist"]);
+// Clinical data: only admin/doctor/nurse can read, only admin/doctor can write
+resource(
+  "records",
+  Record,
+  { populate: ["patient", "doctor"], searchFields: ["diagnosis", "complaint"] },
+  ["admin", "doctor"],
+  ["admin", "doctor", "nurse"]
+);
+
+resource(
+  "lab-reports",
+  LabReport,
+  { populate: ["patient", "doctor"], searchFields: ["testName", "result"] },
+  ["admin", "doctor", "nurse"],
+  ["admin", "doctor", "nurse"]
+);
 
 module.exports = router;

@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { Plus, Search, Pencil, Trash2, X } from "lucide-react";
 import { api } from "../api";
 import { useAuth } from "../context/AuthContext";
+import { localDateStr } from "../utils/dates";
 
 const getPath = (obj, path) => path.split(".").reduce((o, k) => (o == null ? o : o[k]), obj);
 
@@ -28,7 +29,8 @@ function toForm(fields, row) {
     if (v && typeof v === "object" && v._id) v = v._id;
     if (fd.type === "date" && v) v = String(v).slice(0, 10);
     if (fd.type === "time12" && v) v = to24(v);
-    if (fd.type === "checkbox") v = Boolean(v);
+    if (fd.type === "checkbox") v = v === undefined ? Boolean(fd.defaultValue) : Boolean(v);
+    if (!row && fd.defaultToday && !v) v = localDateStr();
     f[fd.name] = v ?? (fd.type === "checkbox" ? false : "");
   });
   return f;
@@ -256,6 +258,7 @@ export default function ResourcePage({ config }) {
 
             {fields.map((f) => {
               const set = (v) => setForm((s) => ({ ...s, [f.name]: v }));
+              const isReq = f.required || (f.requiredOnCreate && !modal.editing);
               if (f.type === "checkbox") {
                 return (
                   <label key={f.name} className="flex items-center gap-2 text-sm font-semibold">
@@ -266,20 +269,23 @@ export default function ResourcePage({ config }) {
               }
               return (
                 <label key={f.name} className="block text-sm font-semibold">
-                  {f.label}{f.required && <span className="text-pink-600"> *</span>}
+                  {f.label}{isReq && <span className="text-pink-600"> *</span>}{f.hint && modal.editing && <span className="block text-xs font-normal text-slate-500">{f.hint}</span>}
                   {f.optionsFrom || f.options ? (
-                    <select className="input mt-1" required={f.required} value={form[f.name]} onChange={(e) => set(e.target.value)}>
+                    <select className="input mt-1" required={isReq} value={form[f.name]} onChange={(e) => set(e.target.value)}>
                       <option value="">{f.required ? "Select…" : "None"}</option>
                       {normalize(f.options || options[f.name]).map((o) => (
                         <option key={o.value} value={o.value}>{o.label}</option>
                       ))}
                     </select>
+                  ) : f.type === "textarea" ? (
+                    <textarea className="input mt-1" rows={3} required={isReq} value={form[f.name]} onChange={(e) => set(e.target.value)} />
                   ) : (
                     <input
                       className="input mt-1"
                       type={f.type === "time12" ? "time" : f.type || "text"}
-                      required={f.required}
+                      required={isReq}
                       min={f.type === "number" ? 0 : undefined}
+                      autoComplete={f.type === "password" ? "new-password" : undefined}
                       value={form[f.name]}
                       onChange={(e) => set(e.target.value)}
                     />

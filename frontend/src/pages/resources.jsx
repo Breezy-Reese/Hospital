@@ -111,10 +111,74 @@ const medicines = {
   ],
 };
 
+const records = {
+  endpoint: "records", title: "Medical Records", singular: "record",
+  columns: [
+    { label: "Date", render: (r) => fmtDate(r.date) },
+    { label: "Patient", render: (r) => <span className="font-semibold">{r.patient?.name ?? "—"}</span> },
+    { label: "Doctor", key: "doctor.name" },
+    { label: "Diagnosis", render: (r) => <span className="line-clamp-2 max-w-xs">{r.diagnosis}</span> },
+    { label: "Follow-up", render: (r) => (r.followUp ? fmtDate(r.followUp) : "—") },
+  ],
+  fields: [
+    { name: "patient", label: "Patient", required: true, optionsFrom: "patients" },
+    { name: "doctor", label: "Doctor", required: true, optionsFrom: "doctors" },
+    { name: "date", label: "Visit date", type: "date", required: true, defaultToday: true },
+    { name: "complaint", label: "Reason for visit", type: "textarea" },
+    { name: "diagnosis", label: "Diagnosis", type: "textarea", required: true },
+    { name: "treatment", label: "Treatment and notes", type: "textarea" },
+    { name: "prescription", label: "Prescription (one medicine per line)", type: "textarea" },
+    { name: "followUp", label: "Follow-up date", type: "date" },
+  ],
+};
+
+const ROLE_TONE = { admin: "violet", doctor: "blue", nurse: "green", receptionist: "yellow", pharmacist: "pink" };
+const staffUsers = {
+  endpoint: "users", title: "Staff", singular: "staff member",
+  columns: [
+    { label: "Name", render: (r) => <span className="font-semibold">{r.name}</span> },
+    { label: "Email", key: "email" },
+    { label: "Role", render: (r) => <Badge tone={ROLE_TONE[r.role] || "gray"}>{cap(r.role)}</Badge> },
+    { label: "Account", render: (r) => <Badge tone={r.active === false ? "gray" : "green"}>{r.active === false ? "Disabled" : "Active"}</Badge> },
+  ],
+  fields: [
+    { name: "name", label: "Full name", required: true },
+    { name: "email", label: "Email", type: "email", required: true },
+    { name: "role", label: "Role", required: true, options: ["admin", "doctor", "nurse", "receptionist", "pharmacist"] },
+    { name: "password", label: "Password", type: "password", requiredOnCreate: true, hint: "Leave blank to keep the current password." },
+    { name: "active", label: "Account is active (can sign in)", type: "checkbox", defaultValue: true },
+  ],
+};
+
+const labReports = {
+  endpoint: "lab-reports", title: "Lab Reports", singular: "lab report",
+  columns: [
+    { label: "Test", render: (r) => <span className="font-semibold">{r.testName}</span> },
+    { label: "Patient", key: "patient.name" },
+    { label: "Requested by", key: "doctor.name" },
+    { label: "Requested", render: (r) => fmtDate(r.requestedDate) },
+    { label: "Status", render: (r) => <StatusBadge status={r.status} /> },
+    { label: "Result date", render: (r) => (r.resultDate ? fmtDate(r.resultDate) : "—") },
+  ],
+  fields: [
+    { name: "patient", label: "Patient", required: true, optionsFrom: "patients" },
+    { name: "doctor", label: "Requested by (doctor)", required: true, optionsFrom: "doctors" },
+    { name: "testName", label: "Test name", required: true },
+    { name: "status", label: "Status", options: ["requested", "in_progress", "completed"] },
+    { name: "requestedDate", label: "Date requested", type: "date", defaultToday: true },
+    { name: "resultDate", label: "Result date", type: "date" },
+    { name: "result", label: "Result (patients see this once the status is Completed)", type: "textarea" },
+    { name: "notes", label: "Remarks", type: "textarea" },
+  ],
+};
+
 // key= forces a fresh page (state reset) when moving between resources
 export const PatientsPage = () => <ResourcePage key="patients" config={patients} />;
 export const AppointmentsPage = () => <ResourcePage key="appointments" config={appointments} />;
 export const DoctorsPage = () => <ResourcePage key="doctors" config={doctors} />;
 export const DepartmentsPage = () => <ResourcePage key="departments" config={departments} />;
 export const BedsPage = () => <ResourcePage key="beds" config={beds} />;
+export const RecordsPage = () => <ResourcePage key="records" config={records} />;
+export const StaffPage = () => <ResourcePage key="users" config={staffUsers} />;
+export const LabReportsPage = () => <ResourcePage key="lab-reports" config={labReports} />;
 export const PharmacyPage = () => <ResourcePage key="medicines" config={medicines} />;

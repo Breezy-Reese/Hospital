@@ -13,6 +13,8 @@ const userSchema = new mongoose.Schema(
     },
     // Only set for role "patient": links the login to exactly one patient record
     patient: { type: mongoose.Schema.Types.ObjectId, ref: "Patient", default: null },
+    // Admins can disable an account without deleting it
+    active: { type: Boolean, default: true },
   },
   { timestamps: true }
 );

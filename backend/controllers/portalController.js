@@ -4,6 +4,8 @@ const mongoose = require("mongoose");
 const Patient = require("../models/Patient");
 const Doctor = require("../models/Doctor");
 const Appointment = require("../models/Appointment");
+const Record = require("../models/Record");
+const LabReport = require("../models/LabReport");
 const { SLOTS, localDateStr, isDateStr, dayRange, noon, toMinutes } = require("../utils/slots");
 
 const own = (fn) => async (req, res, next) => {
@@ -90,6 +92,29 @@ exports.cancel = own(async (req, res, next) => {
     appt.status = "cancelled";
     await appt.save();
     res.json(appt);
+  } catch (e) {
+    next(e);
+  }
+});
+
+exports.listRecords = own(async (req, res, next) => {
+  try {
+    const items = await Record.find({ patient: req.user.patient })
+      .populate("doctor", "name")
+      .sort({ date: -1 });
+    res.json({ items });
+  } catch (e) {
+    next(e);
+  }
+});
+
+// Patients only see finished results, never tests that are still being processed.
+exports.listLabReports = own(async (req, res, next) => {
+  try {
+    const items = await LabReport.find({ patient: req.user.patient, status: "completed" })
+      .populate("doctor", "name")
+      .sort({ resultDate: -1, requestedDate: -1 });
+    res.json({ items });
   } catch (e) {
     next(e);
   }

@@ -50,6 +50,9 @@ exports.login = async (req, res, next) => {
     if (!user || !(await user.matchPassword(password))) {
       return res.status(401).json({ message: "Invalid email or password" });
     }
+    if (user.active === false) {
+      return res.status(403).json({ message: "This account has been disabled. Contact the administrator." });
+    }
     res.json({ token: sign(user._id), user: publicUser(user) });
   } catch (e) {
     next(e);

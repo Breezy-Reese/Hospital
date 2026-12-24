@@ -7,6 +7,8 @@ const Patient = require("./models/Patient");
 const Appointment = require("./models/Appointment");
 const Bed = require("./models/Bed");
 const Medicine = require("./models/Medicine");
+const Record = require("./models/Record");
+const LabReport = require("./models/LabReport");
 
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const at = (days) => {
@@ -19,7 +21,7 @@ const at = (days) => {
 (async () => {
   await mongoose.connect(process.env.MONGO_URI);
   // WARNING: this wipes these collections. Don't run it on data you want to keep.
-  await Promise.all([User, Department, Doctor, Patient, Appointment, Bed, Medicine].map((m) => m.deleteMany()));
+  await Promise.all([User, Department, Doctor, Patient, Appointment, Bed, Medicine, Record, LabReport].map((m) => m.deleteMany()));
 
   await User.create({ name: "Admin", email: "admin@hospital.com", password: "admin123", role: "admin" });
 
@@ -93,6 +95,25 @@ const at = (days) => {
   await Appointment.insertMany([
     { patient: demo._id, doctor: doctors[4]._id, department: doctors[4].department, date: at(2), time: "10:00 AM", status: "scheduled" },
     { patient: demo._id, doctor: doctors[0]._id, department: doctors[0].department, date: at(-5), time: "02:30 PM", status: "completed" },
+  ]);
+
+  await Record.create({
+    patient: demo._id, doctor: doctors[0]._id, date: at(-5),
+    complaint: "Headaches and dizziness for about a week",
+    diagnosis: "Mild hypertension",
+    treatment: "Reduce salt, walk 30 minutes daily. Blood pressure re-check in two weeks.",
+    prescription: "Amlodipine 5mg - once daily - 30 days",
+    followUp: at(9),
+  });
+
+  await LabReport.insertMany([
+    {
+      patient: demo._id, doctor: doctors[0]._id, testName: "Full blood count", status: "completed",
+      requestedDate: at(-5), resultDate: at(-4),
+      result: "Haemoglobin 13.2 g/dL\nWhite cells 6.1 x10^9/L\nPlatelets 240 x10^9/L",
+      notes: "All values within the normal range.",
+    },
+    { patient: demo._id, doctor: doctors[0]._id, testName: "Lipid profile", status: "requested", requestedDate: at(-1) },
   ]);
 
   await Medicine.insertMany([

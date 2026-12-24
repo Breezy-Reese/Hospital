@@ -10,13 +10,15 @@ import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import ComingSoon from "./pages/ComingSoon";
 import {
-  PatientsPage, AppointmentsPage, DoctorsPage, DepartmentsPage, BedsPage, PharmacyPage,
+  PatientsPage, AppointmentsPage, DoctorsPage, DepartmentsPage, BedsPage, PharmacyPage, RecordsPage, StaffPage, LabReportsPage,
 } from "./pages/resources";
 
 import PortalLayout from "./pages/portal/PortalLayout";
 import PortalHome from "./pages/portal/PortalHome";
 import BookAppointment from "./pages/portal/BookAppointment";
 import MyAppointments from "./pages/portal/MyAppointments";
+import MyRecords from "./pages/portal/MyRecords";
+import MyLabResults from "./pages/portal/MyLabResults";
 import Profile from "./pages/portal/Profile";
 
 // Not signed in -> /login (and come back after). Wrong role -> that user's own home.
@@ -28,9 +30,15 @@ function RequireRole({ roles, children }) {
   return children;
 }
 
+// Admin-only pages: other staff roles are sent back to the dashboard
+function AdminOnly({ children }) {
+  const { user } = useAuth();
+  return user?.role === "admin" ? children : <Navigate to="/dashboard" replace />;
+}
+
 const SOON = [
-  ["billing", "Billing"], ["lab-reports", "Lab Reports"], ["inventory", "Inventory"],
-  ["staff", "Staff"], ["reports", "Reports"], ["settings", "Settings"],
+  ["billing", "Billing"], ["inventory", "Inventory"],
+  ["reports", "Reports"], ["settings", "Settings"],
 ];
 
 export default function App() {
@@ -47,6 +55,8 @@ export default function App() {
           <Route index element={<PortalHome />} />
           <Route path="book" element={<BookAppointment />} />
           <Route path="appointments" element={<MyAppointments />} />
+          <Route path="records" element={<MyRecords />} />
+          <Route path="lab-results" element={<MyLabResults />} />
           <Route path="profile" element={<Profile />} />
         </Route>
       </Route>
@@ -56,10 +66,13 @@ export default function App() {
         <Route path="dashboard" element={<Dashboard />} />
         <Route path="patients" element={<PatientsPage />} />
         <Route path="appointments" element={<AppointmentsPage />} />
+        <Route path="records" element={<RecordsPage />} />
+        <Route path="lab-reports" element={<LabReportsPage />} />
         <Route path="doctors" element={<DoctorsPage />} />
         <Route path="departments" element={<DepartmentsPage />} />
         <Route path="beds" element={<BedsPage />} />
         <Route path="pharmacy" element={<PharmacyPage />} />
+        <Route path="staff" element={<AdminOnly><StaffPage /></AdminOnly>} />
         {SOON.map(([path, title]) => (
           <Route key={path} path={path} element={<ComingSoon title={title} />} />
         ))}
