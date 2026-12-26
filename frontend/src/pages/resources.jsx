@@ -146,7 +146,10 @@ const staffUsers = {
     { name: "name", label: "Full name", required: true },
     { name: "email", label: "Email", type: "email", required: true },
     { name: "role", label: "Role", required: true, options: ["admin", "doctor", "nurse", "receptionist", "pharmacist"] },
-    { name: "doctor", label: "Doctor profile (only used for doctor accounts)", optionsFrom: "doctors" },
+    {
+      name: "doctor", label: "Doctor profile", optionsFrom: "doctors",
+      hideWhen: (u, form) => form.role !== "doctor", requiredWhen: (form) => form.role === "doctor",
+    },
     { name: "password", label: "Password", type: "password", requiredOnCreate: true, hint: "Leave blank to keep the current password." },
     { name: "active", label: "Account is active (can sign in)", type: "checkbox", defaultValue: true },
   ],

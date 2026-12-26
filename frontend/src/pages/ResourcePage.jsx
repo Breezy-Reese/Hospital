@@ -258,8 +258,8 @@ export default function ResourcePage({ config }) {
 
             {fields.map((f) => {
               const set = (v) => setForm((s) => ({ ...s, [f.name]: v }));
-              const isReq = f.required || (f.requiredOnCreate && !modal.editing);
-              if (f.hideWhen && f.hideWhen(user)) return null;
+              const isReq = f.required || (f.requiredOnCreate && !modal.editing) || Boolean(f.requiredWhen && f.requiredWhen(form));
+              if (f.hideWhen && f.hideWhen(user, form)) return null;
               if (f.type === "checkbox") {
                 return (
                   <label key={f.name} className="flex items-center gap-2 text-sm font-semibold">
@@ -272,12 +272,19 @@ export default function ResourcePage({ config }) {
                 <label key={f.name} className="block text-sm font-semibold">
                   {f.label}{isReq && <span className="text-pink-600"> *</span>}{f.hint && modal.editing && <span className="block text-xs font-normal text-slate-500">{f.hint}</span>}
                   {f.optionsFrom || f.options ? (
-                    <select className="input mt-1" required={isReq} value={form[f.name]} onChange={(e) => set(e.target.value)}>
-                      <option value="">{f.required ? "Select…" : "None"}</option>
-                      {normalize(f.options || options[f.name]).map((o) => (
-                        <option key={o.value} value={o.value}>{o.label}</option>
-                      ))}
-                    </select>
+                    <>
+                      <select className="input mt-1" required={isReq} value={form[f.name]} onChange={(e) => set(e.target.value)}>
+                        <option value="">{isReq ? "Select…" : "None"}</option>
+                        {normalize(f.options || options[f.name]).map((o) => (
+                          <option key={o.value} value={o.value}>{o.label}</option>
+                        ))}
+                      </select>
+                      {f.optionsFrom && options[f.name] && options[f.name].length === 0 && (
+                        <span className="mt-1 block text-xs font-normal text-pink-700">
+                          Nothing to choose from yet. Add it on its own page first, then come back.
+                        </span>
+                      )}
+                    </>
                   ) : f.type === "textarea" ? (
                     <textarea className="input mt-1" rows={3} required={isReq} value={form[f.name]} onChange={(e) => set(e.target.value)} />
                   ) : (

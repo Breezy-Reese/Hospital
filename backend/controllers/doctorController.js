@@ -6,6 +6,7 @@ const LabReport = require("../models/LabReport");
 const { localDateStr, dayRange, toMinutes } = require("../utils/slots");
 
 const NOT_LINKED = "This account isn't linked to a doctor profile yet. Ask an administrator to link it.";
+const LINK_BROKEN = "The doctor profile linked to this account no longer exists. Ask an administrator to link it again.";
 
 exports.overview = async (req, res, next) => {
   try {
@@ -26,7 +27,7 @@ exports.overview = async (req, res, next) => {
         .sort({ requestedDate: 1 })
         .limit(10),
     ]);
-    if (!doctor) return res.status(400).json({ message: NOT_LINKED });
+    if (!doctor) return res.status(400).json({ message: LINK_BROKEN });
 
     today.sort((a, b) => toMinutes(a.time) - toMinutes(b.time));
 

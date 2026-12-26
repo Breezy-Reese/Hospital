@@ -36,13 +36,20 @@ export default function DoctorHome() {
   }
 
   if (!data) {
-    return error ? (
+    if (!error) return <p className="p-6 text-slate-300">Loading…</p>;
+    // Retrying can't fix a missing link, so say what to do instead
+    const notLinked = /link/i.test(error);
+    return (
       <div className="card mx-auto mt-10 max-w-lg p-6 text-center">
-        <p className="font-bold">Your workspace didn't load</p>
-        <p className="mt-1 text-sm text-slate-600">{error}</p>
-        <button className="btn-primary mt-4" onClick={load}>Try again</button>
+        <p className="font-bold">{notLinked ? "Your account isn't linked to a doctor profile" : "Your workspace didn't load"}</p>
+        <p className="mt-1 text-sm text-slate-600">
+          {notLinked
+            ? "An administrator needs to open Staff, edit your account and choose your Doctor profile. Then sign out and back in."
+            : error}
+        </p>
+        {!notLinked && <button className="btn-primary mt-4" onClick={load}>Try again</button>}
       </div>
-    ) : <p className="p-6 text-slate-300">Loading…</p>;
+    );
   }
 
   const hour = new Date().getHours();
