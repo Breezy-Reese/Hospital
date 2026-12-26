@@ -14,7 +14,7 @@ const NAV = [
   { to: "/doctors", label: "Doctors", icon: Stethoscope },
   { to: "/departments", label: "Departments", icon: Building2 },
   { to: "/beds", label: "Ward & Beds", icon: BedDouble },
-  { to: "/billing", label: "Billing", icon: Receipt },
+  { to: "/billing", label: "Billing", icon: Receipt, roles: ["admin", "receptionist"] },
   { to: "/pharmacy", label: "Pharmacy", icon: Pill },
   { to: "/lab-reports", label: "Lab Reports", icon: FlaskConical, roles: ["admin", "doctor", "nurse"] },
   { to: "/inventory", label: "Inventory", icon: Boxes },

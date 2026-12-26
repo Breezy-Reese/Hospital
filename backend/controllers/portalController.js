@@ -6,6 +6,7 @@ const Doctor = require("../models/Doctor");
 const Appointment = require("../models/Appointment");
 const Record = require("../models/Record");
 const LabReport = require("../models/LabReport");
+const Invoice = require("../models/Invoice");
 const { SLOTS, localDateStr, isDateStr, dayRange, noon, toMinutes } = require("../utils/slots");
 
 const own = (fn) => async (req, res, next) => {
@@ -114,6 +115,18 @@ exports.listLabReports = own(async (req, res, next) => {
     const items = await LabReport.find({ patient: req.user.patient, status: "completed" })
       .populate("doctor", "name")
       .sort({ resultDate: -1, requestedDate: -1 });
+    res.json({ items });
+  } catch (e) {
+    next(e);
+  }
+});
+
+// Own invoices only. Void invoices are hidden, and which staff member took a payment is not exposed.
+exports.listInvoices = own(async (req, res, next) => {
+  try {
+    const items = await Invoice.find({ patient: req.user.patient, status: { $ne: "void" } })
+      .select("-payments.receivedBy -createdBy")
+      .sort({ createdAt: -1 });
     res.json({ items });
   } catch (e) {
     next(e);

@@ -5,6 +5,7 @@ const auth = require("../controllers/authController");
 const pub = require("../controllers/publicController");
 const portal = require("../controllers/portalController");
 const staffUsers = require("../controllers/staffController");
+const billingCtl = require("../controllers/billingController");
 const { getDashboard } = require("../controllers/dashboardController");
 
 const Patient = require("../models/Patient");
@@ -36,11 +37,22 @@ router.put("/portal/me", ...patientOnly, portal.updateMe);
 router.get("/portal/appointments", ...patientOnly, portal.listAppointments);
 router.get("/portal/records", ...patientOnly, portal.listRecords);
 router.get("/portal/lab-reports", ...patientOnly, portal.listLabReports);
+router.get("/portal/invoices", ...patientOnly, portal.listInvoices);
 router.post("/portal/appointments", ...patientOnly, portal.book);
 router.patch("/portal/appointments/:id/cancel", ...patientOnly, portal.cancel);
 
 /* ---------- 3. Staff / admin ---------- */
 router.get("/dashboard", ...staff, getDashboard);
+
+// Billing: admin and receptionist (voiding is admin only)
+const billing = [protect, authorize("admin", "receptionist")];
+router.get("/invoices/summary", ...billing, billingCtl.summary);
+router.get("/invoices", ...billing, billingCtl.list);
+router.get("/invoices/:id", ...billing, billingCtl.get);
+router.post("/invoices", ...billing, billingCtl.create);
+router.put("/invoices/:id", ...billing, billingCtl.update);
+router.post("/invoices/:id/payments", ...billing, billingCtl.addPayment);
+router.post("/invoices/:id/void", protect, authorize("admin"), billingCtl.voidInvoice);
 
 // Staff login accounts: admin only
 router.get("/users", protect, authorize("admin"), staffUsers.list);

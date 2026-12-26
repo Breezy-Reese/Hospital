@@ -9,6 +9,8 @@ const Bed = require("./models/Bed");
 const Medicine = require("./models/Medicine");
 const Record = require("./models/Record");
 const LabReport = require("./models/LabReport");
+const Invoice = require("./models/Invoice");
+const Counter = require("./models/Counter");
 
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const at = (days) => {
@@ -21,7 +23,7 @@ const at = (days) => {
 (async () => {
   await mongoose.connect(process.env.MONGO_URI);
   // WARNING: this wipes these collections. Don't run it on data you want to keep.
-  await Promise.all([User, Department, Doctor, Patient, Appointment, Bed, Medicine, Record, LabReport].map((m) => m.deleteMany()));
+  await Promise.all([User, Department, Doctor, Patient, Appointment, Bed, Medicine, Record, LabReport, Invoice, Counter].map((m) => m.deleteMany()));
 
   await User.create({ name: "Admin", email: "admin@hospital.com", password: "admin123", role: "admin" });
 
@@ -104,6 +106,24 @@ const at = (days) => {
     treatment: "Reduce salt, walk 30 minutes daily. Blood pressure re-check in two weeks.",
     prescription: "Amlodipine 5mg - once daily - 30 days",
     followUp: at(9),
+  });
+
+  await Counter.create({ _id: "invoice", seq: 2 });
+  await Invoice.create({
+    invoiceNumber: "INV-00001", patient: demo._id,
+    items: [
+      { description: "Consultation - Cardiology", quantity: 1, unitPrice: 1500 },
+      { description: "Full blood count", quantity: 1, unitPrice: 800 },
+    ],
+    payments: [{ amount: 2300, method: "mpesa", reference: "DEMO123", date: at(-5) }],
+  });
+  await Invoice.create({
+    invoiceNumber: "INV-00002", patient: demo._id, discount: 200,
+    items: [
+      { description: "Lipid profile", quantity: 1, unitPrice: 1200 },
+      { description: "Follow-up consultation", quantity: 1, unitPrice: 1000 },
+    ],
+    payments: [{ amount: 500, method: "cash", date: at(-1) }],
   });
 
   await LabReport.insertMany([

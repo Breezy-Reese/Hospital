@@ -19,6 +19,8 @@ import BookAppointment from "./pages/portal/BookAppointment";
 import MyAppointments from "./pages/portal/MyAppointments";
 import MyRecords from "./pages/portal/MyRecords";
 import MyLabResults from "./pages/portal/MyLabResults";
+import MyBills from "./pages/portal/MyBills";
+import Billing from "./pages/Billing";
 import Profile from "./pages/portal/Profile";
 
 // Not signed in -> /login (and come back after). Wrong role -> that user's own home.
@@ -30,14 +32,19 @@ function RequireRole({ roles, children }) {
   return children;
 }
 
-// Admin-only pages: other staff roles are sent back to the dashboard
+// Role-limited pages: other staff roles are sent back to the dashboard
+function RolesOnly({ roles, children }) {
+  const { user } = useAuth();
+  return roles.includes(user?.role) ? children : <Navigate to="/dashboard" replace />;
+}
+
 function AdminOnly({ children }) {
   const { user } = useAuth();
   return user?.role === "admin" ? children : <Navigate to="/dashboard" replace />;
 }
 
 const SOON = [
-  ["billing", "Billing"], ["inventory", "Inventory"],
+  ["inventory", "Inventory"],
   ["reports", "Reports"], ["settings", "Settings"],
 ];
 
@@ -57,6 +64,7 @@ export default function App() {
           <Route path="appointments" element={<MyAppointments />} />
           <Route path="records" element={<MyRecords />} />
           <Route path="lab-results" element={<MyLabResults />} />
+          <Route path="bills" element={<MyBills />} />
           <Route path="profile" element={<Profile />} />
         </Route>
       </Route>
@@ -68,6 +76,7 @@ export default function App() {
         <Route path="appointments" element={<AppointmentsPage />} />
         <Route path="records" element={<RecordsPage />} />
         <Route path="lab-reports" element={<LabReportsPage />} />
+        <Route path="billing" element={<RolesOnly roles={["admin", "receptionist"]}><Billing /></RolesOnly>} />
         <Route path="doctors" element={<DoctorsPage />} />
         <Route path="departments" element={<DepartmentsPage />} />
         <Route path="beds" element={<BedsPage />} />

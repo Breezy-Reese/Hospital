@@ -17,6 +17,10 @@ export function Badge({ tone = "gray", children }) {
 
 const STATUS = {
   requested: ["yellow", "Requested"],
+  unpaid: ["pink", "Unpaid"],
+  partial: ["yellow", "Part paid"],
+  paid: ["green", "Paid"],
+  void: ["gray", "Void"],
   completed: ["green", "Completed"],
   in_progress: ["blue", "In Progress"],
   scheduled: ["yellow", "Scheduled"],
