@@ -108,6 +108,11 @@ const at = (days) => {
     followUp: at(9),
   });
 
+  await User.create({
+    name: "Dr. A. Verma", email: "doctor@hospital.com", password: "doctor123",
+    role: "doctor", doctor: doctors[0]._id,
+  });
+
   await Counter.create({ _id: "invoice", seq: 2 });
   await Invoice.create({
     invoiceNumber: "INV-00001", patient: demo._id,
@@ -142,6 +147,6 @@ const at = (days) => {
     { name: "Ibuprofen 400mg", stock: 220, price: 8 },
   ]);
 
-  console.log("Seeded.\n  Staff:   admin@hospital.com / admin123\n  Patient: patient@hospital.com / patient123");
+  console.log("Seeded.\n  Staff:   admin@hospital.com / admin123\n  Doctor:  doctor@hospital.com / doctor123\n  Patient: patient@hospital.com / patient123");
   process.exit(0);
 })();

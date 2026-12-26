@@ -6,6 +6,8 @@ const pub = require("../controllers/publicController");
 const portal = require("../controllers/portalController");
 const staffUsers = require("../controllers/staffController");
 const billingCtl = require("../controllers/billingController");
+const doctorCtl = require("../controllers/doctorController");
+const { ownDoctorScope, forceOwnDoctor, ownOnly } = require("../middleware/doctorScope");
 const { getDashboard } = require("../controllers/dashboardController");
 
 const Patient = require("../models/Patient");
@@ -44,6 +46,10 @@ router.patch("/portal/appointments/:id/cancel", ...patientOnly, portal.cancel);
 /* ---------- 3. Staff / admin ---------- */
 router.get("/dashboard", ...staff, getDashboard);
 
+// Doctor workspace (doctor accounts only)
+router.get("/doctor/overview", protect, authorize("doctor"), doctorCtl.overview);
+router.patch("/doctor/appointments/:id/status", protect, authorize("doctor"), doctorCtl.setAppointmentStatus);
+
 // Billing: admin and receptionist (voiding is admin only)
 const billing = [protect, authorize("admin", "receptionist")];
 router.get("/invoices/summary", ...billing, billingCtl.summary);
@@ -60,12 +66,12 @@ router.post("/users", protect, authorize("admin"), staffUsers.create);
 router.put("/users/:id", protect, authorize("admin"), staffUsers.update);
 router.delete("/users/:id", protect, authorize("admin"), staffUsers.remove);
 
-const resource = (path, Model, opts, writers = ["admin"], readers = STAFF) => {
+const resource = (path, Model, opts, writers = ["admin"], readers = STAFF, hooks = {}) => {
   const c = crud(Model, opts);
-  router.get(`/${path}`, protect, authorize(...readers), c.list);
+  router.get(`/${path}`, protect, authorize(...readers), ...(hooks.list || []), c.list);
   router.get(`/${path}/:id`, protect, authorize(...readers), c.get);
-  router.post(`/${path}`, protect, authorize(...writers), c.create);
-  router.put(`/${path}/:id`, protect, authorize(...writers), c.update);
+  router.post(`/${path}`, protect, authorize(...writers), ...(hooks.post || []), c.create);
+  router.put(`/${path}/:id`, protect, authorize(...writers), ...(hooks.put || []), c.update);
   router.delete(`/${path}/:id`, protect, authorize("admin"), c.remove);
 };
 
@@ -76,7 +82,9 @@ resource(
   "appointments",
   Appointment,
   { populate: ["patient", "doctor", "department"], searchFields: ["notes"] },
-  ["admin", "receptionist", "doctor"]
+  ["admin", "receptionist", "doctor"],
+  STAFF,
+  { list: [ownDoctorScope] }
 );
 resource("beds", Bed, { populate: ["patient"], searchFields: ["ward", "number"] }, ["admin", "nurse"]);
 resource("medicines", Medicine, {}, ["admin", "pharmacist"]);
@@ -86,7 +94,8 @@ resource(
   Record,
   { populate: ["patient", "doctor"], searchFields: ["diagnosis", "complaint"] },
   ["admin", "doctor"],
-  ["admin", "doctor", "nurse"]
+  ["admin", "doctor", "nurse"],
+  { post: [forceOwnDoctor], put: [ownOnly(Record)] }
 );
 
 resource(
@@ -94,7 +103,8 @@ resource(
   LabReport,
   { populate: ["patient", "doctor"], searchFields: ["testName", "result"] },
   ["admin", "doctor", "nurse"],
-  ["admin", "doctor", "nurse"]
+  ["admin", "doctor", "nurse"],
+  { list: [ownDoctorScope], post: [forceOwnDoctor], put: [ownOnly(LabReport)] }
 );
 
 module.exports = router;

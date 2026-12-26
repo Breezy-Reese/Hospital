@@ -122,7 +122,7 @@ const records = {
   ],
   fields: [
     { name: "patient", label: "Patient", required: true, optionsFrom: "patients" },
-    { name: "doctor", label: "Doctor", required: true, optionsFrom: "doctors" },
+    { name: "doctor", label: "Doctor", required: true, optionsFrom: "doctors", hideWhen: (u) => u?.role === "doctor" && Boolean(u?.doctor) },
     { name: "date", label: "Visit date", type: "date", required: true, defaultToday: true },
     { name: "complaint", label: "Reason for visit", type: "textarea" },
     { name: "diagnosis", label: "Diagnosis", type: "textarea", required: true },
@@ -139,12 +139,14 @@ const staffUsers = {
     { label: "Name", render: (r) => <span className="font-semibold">{r.name}</span> },
     { label: "Email", key: "email" },
     { label: "Role", render: (r) => <Badge tone={ROLE_TONE[r.role] || "gray"}>{cap(r.role)}</Badge> },
+    { label: "Doctor profile", key: "doctor.name" },
     { label: "Account", render: (r) => <Badge tone={r.active === false ? "gray" : "green"}>{r.active === false ? "Disabled" : "Active"}</Badge> },
   ],
   fields: [
     { name: "name", label: "Full name", required: true },
     { name: "email", label: "Email", type: "email", required: true },
     { name: "role", label: "Role", required: true, options: ["admin", "doctor", "nurse", "receptionist", "pharmacist"] },
+    { name: "doctor", label: "Doctor profile (only used for doctor accounts)", optionsFrom: "doctors" },
     { name: "password", label: "Password", type: "password", requiredOnCreate: true, hint: "Leave blank to keep the current password." },
     { name: "active", label: "Account is active (can sign in)", type: "checkbox", defaultValue: true },
   ],
@@ -162,7 +164,7 @@ const labReports = {
   ],
   fields: [
     { name: "patient", label: "Patient", required: true, optionsFrom: "patients" },
-    { name: "doctor", label: "Requested by (doctor)", required: true, optionsFrom: "doctors" },
+    { name: "doctor", label: "Requested by (doctor)", required: true, optionsFrom: "doctors", hideWhen: (u) => u?.role === "doctor" && Boolean(u?.doctor) },
     { name: "testName", label: "Test name", required: true },
     { name: "status", label: "Status", options: ["requested", "in_progress", "completed"] },
     { name: "requestedDate", label: "Date requested", type: "date", defaultToday: true },

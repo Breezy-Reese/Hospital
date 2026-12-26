@@ -2,6 +2,7 @@ const Patient = require("../models/Patient");
 const Doctor = require("../models/Doctor");
 const Appointment = require("../models/Appointment");
 const Bed = require("../models/Bed");
+const { toMinutes } = require("../utils/slots");
 
 const dayBounds = (d = new Date()) => {
   const start = new Date(d); start.setHours(0, 0, 0, 0);
@@ -46,9 +47,7 @@ exports.getDashboard = async (req, res, next) => {
       Appointment.find({ date: { $gte: start, $lte: end } })
         .populate("patient", "name")
         .populate("doctor", "name")
-        .populate("department", "name")
-        .sort({ time: 1 })
-        .limit(10),
+        .populate("department", "name"),
     ]);
 
     const bedCounts = { available: 0, occupied: 0, maintenance: 0 };
@@ -77,7 +76,11 @@ exports.getDashboard = async (req, res, next) => {
       patientsByDepartment: deptAgg,
       patientTrend: trendAgg.map((t) => ({ date: t._id, count: t.count })),
       appointmentStatus: { total: todayAppts, ...statusCounts },
-      todaysAppointments: todayList.map((a) => ({
+      // "time" is text like "10:30 AM", so sort by real clock time, then trim to the first 10
+      todaysAppointments: [...todayList]
+        .sort((a, b) => toMinutes(a.time) - toMinutes(b.time))
+        .slice(0, 10)
+        .map((a) => ({
         id: a._id,
         patient: a.patient?.name,
         doctor: a.doctor?.name,

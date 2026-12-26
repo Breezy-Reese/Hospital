@@ -259,6 +259,7 @@ export default function ResourcePage({ config }) {
             {fields.map((f) => {
               const set = (v) => setForm((s) => ({ ...s, [f.name]: v }));
               const isReq = f.required || (f.requiredOnCreate && !modal.editing);
+              if (f.hideWhen && f.hideWhen(user)) return null;
               if (f.type === "checkbox") {
                 return (
                   <label key={f.name} className="flex items-center gap-2 text-sm font-semibold">

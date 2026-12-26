@@ -15,6 +15,8 @@ const userSchema = new mongoose.Schema(
     patient: { type: mongoose.Schema.Types.ObjectId, ref: "Patient", default: null },
     // Admins can disable an account without deleting it
     active: { type: Boolean, default: true },
+    // Only for role "doctor": links the login to that doctor's profile
+    doctor: { type: mongoose.Schema.Types.ObjectId, ref: "Doctor", default: null },
   },
   { timestamps: true }
 );

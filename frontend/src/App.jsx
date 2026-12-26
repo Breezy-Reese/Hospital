@@ -8,6 +8,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 
 import Dashboard from "./pages/Dashboard";
+import DoctorHome from "./pages/DoctorHome";
 import ComingSoon from "./pages/ComingSoon";
 import {
   PatientsPage, AppointmentsPage, DoctorsPage, DepartmentsPage, BedsPage, PharmacyPage, RecordsPage, StaffPage, LabReportsPage,
@@ -36,6 +37,12 @@ function RequireRole({ roles, children }) {
 function RolesOnly({ roles, children }) {
   const { user } = useAuth();
   return roles.includes(user?.role) ? children : <Navigate to="/dashboard" replace />;
+}
+
+// Doctors get their own workspace at /dashboard; everyone else sees the hospital-wide one
+function DashboardRouter() {
+  const { user } = useAuth();
+  return user?.role === "doctor" ? <DoctorHome /> : <Dashboard />;
 }
 
 function AdminOnly({ children }) {
@@ -71,7 +78,7 @@ export default function App() {
 
       {/* 3. Staff / admin */}
       <Route element={<RequireRole roles={STAFF_ROLES}><Layout /></RequireRole>}>
-        <Route path="dashboard" element={<Dashboard />} />
+        <Route path="dashboard" element={<DashboardRouter />} />
         <Route path="patients" element={<PatientsPage />} />
         <Route path="appointments" element={<AppointmentsPage />} />
         <Route path="records" element={<RecordsPage />} />

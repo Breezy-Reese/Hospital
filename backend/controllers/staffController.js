@@ -1,6 +1,7 @@
 // Admin-only management of staff login accounts (patients are not listed here).
 const mongoose = require("mongoose");
 const User = require("../models/User");
+const Doctor = require("../models/Doctor");
 
 const STAFF = ["admin", "doctor", "nurse", "receptionist", "pharmacist"];
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -9,6 +10,17 @@ const strip = (u) => {
   delete o.password;
   return o;
 };
+// A doctor login may be linked to one doctor profile, and each profile to one login.
+async function resolveDoctor(role, doctorId, selfId) {
+  if (role !== "doctor" || !doctorId) return { id: null };
+  if (!mongoose.isValidObjectId(doctorId) || !(await Doctor.exists({ _id: doctorId }))) {
+    return { error: "Choose a valid doctor profile" };
+  }
+  const taken = await User.findOne({ doctor: doctorId, _id: { $ne: selfId } });
+  if (taken) return { error: `That doctor profile is already linked to ${taken.email}` };
+  return { id: doctorId };
+}
+
 const otherActiveAdmins = (excludeId) =>
   User.countDocuments({ role: "admin", active: { $ne: false }, _id: { $ne: excludeId } });
 
@@ -22,7 +34,7 @@ exports.list = async (req, res, next) => {
     }
     const skip = (Number(page) - 1) * Number(limit);
     const [items, total] = await Promise.all([
-      User.find(q).sort({ createdAt: -1 }).skip(skip).limit(Number(limit)),
+      User.find(q).populate("doctor", "name").sort({ createdAt: -1 }).skip(skip).limit(Number(limit)),
       User.countDocuments(q),
     ]);
     res.json({ items, total, page: Number(page), pages: Math.ceil(total / Number(limit)) });
@@ -40,7 +52,9 @@ exports.create = async (req, res, next) => {
     if (await User.findOne({ email: String(email).toLowerCase() })) {
       return res.status(400).json({ message: "Email already in use" });
     }
-    const user = await User.create({ name, email, password, role, active: req.body.active !== false });
+    const link = await resolveDoctor(role, req.body.doctor, null);
+    if (link.error) return res.status(400).json({ message: link.error });
+    const user = await User.create({ name, email, password, role, doctor: link.id, active: req.body.active !== false });
     res.status(201).json(strip(user));
   } catch (e) {
     next(e);
@@ -71,6 +85,12 @@ exports.update = async (req, res, next) => {
       user.role = role;
     }
     if (active !== undefined) user.active = Boolean(active);
+    if (user.role !== "doctor") user.doctor = null;
+    else if (req.body.doctor !== undefined) {
+      const link = await resolveDoctor(user.role, req.body.doctor, user._id);
+      if (link.error) return res.status(400).json({ message: link.error });
+      user.doctor = link.id;
+    }
     if (email !== undefined && String(email).toLowerCase() !== user.email) {
       if (await User.findOne({ email: String(email).toLowerCase() })) {
         return res.status(400).json({ message: "Email already in use" });

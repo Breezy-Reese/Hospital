@@ -4,7 +4,9 @@ const Patient = require("../models/Patient");
 
 const sign = (id) => jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "7d" });
 
-const publicUser = (u) => ({ id: u._id, name: u.name, email: u.email, role: u.role, patient: u.patient || null });
+const publicUser = (u) => ({
+  id: u._id, name: u.name, email: u.email, role: u.role, patient: u.patient || null, doctor: u.doctor || null,
+});
 
 // Staff accounts: admin only (route is protected). Patients cannot pick a role.
 exports.register = async (req, res, next) => {
