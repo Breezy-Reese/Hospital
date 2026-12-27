@@ -9,9 +9,10 @@ import Register from "./pages/Register";
 
 import Dashboard from "./pages/Dashboard";
 import DoctorHome from "./pages/DoctorHome";
-import ComingSoon from "./pages/ComingSoon";
+import Reports from "./pages/Reports";
+import Settings from "./pages/Settings";
 import {
-  PatientsPage, AppointmentsPage, DoctorsPage, DepartmentsPage, BedsPage, PharmacyPage, RecordsPage, StaffPage, LabReportsPage,
+  PatientsPage, AppointmentsPage, DoctorsPage, DepartmentsPage, BedsPage, PharmacyPage, RecordsPage, StaffPage, LabReportsPage, InventoryPage,
 } from "./pages/resources";
 
 import PortalLayout from "./pages/portal/PortalLayout";
@@ -50,11 +51,6 @@ function AdminOnly({ children }) {
   return user?.role === "admin" ? children : <Navigate to="/dashboard" replace />;
 }
 
-const SOON = [
-  ["inventory", "Inventory"],
-  ["reports", "Reports"], ["settings", "Settings"],
-];
-
 export default function App() {
   return (
     <Routes>
@@ -89,9 +85,9 @@ export default function App() {
         <Route path="beds" element={<BedsPage />} />
         <Route path="pharmacy" element={<PharmacyPage />} />
         <Route path="staff" element={<AdminOnly><StaffPage /></AdminOnly>} />
-        {SOON.map(([path, title]) => (
-          <Route key={path} path={path} element={<ComingSoon title={title} />} />
-        ))}
+        <Route path="inventory" element={<RolesOnly roles={["admin", "pharmacist", "nurse", "doctor"]}><InventoryPage /></RolesOnly>} />
+        <Route path="reports" element={<AdminOnly><Reports /></AdminOnly>} />
+        <Route path="settings" element={<Settings />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

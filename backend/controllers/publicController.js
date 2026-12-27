@@ -6,15 +6,7 @@ const Doctor = require("../models/Doctor");
 const Appointment = require("../models/Appointment");
 const Bed = require("../models/Bed");
 const { SLOTS, localDateStr, isDateStr, dayRange } = require("../utils/slots");
-
-const hospitalInfo = () => ({
-  name: process.env.HOSPITAL_NAME || "Hospital",
-  phone: process.env.HOSPITAL_PHONE || "",
-  emergency: process.env.HOSPITAL_EMERGENCY || "",
-  address: process.env.HOSPITAL_ADDRESS || "",
-  hours: (process.env.HOSPITAL_HOURS || "Mon-Fri 8:00 AM - 5:00 PM|Sat 9:00 AM - 1:00 PM|Emergency 24 hours")
-    .split("|").map((s) => s.trim()).filter(Boolean),
-});
+const { getHospital } = require("../utils/hospital");
 
 exports.overview = async (req, res, next) => {
   try {
@@ -37,7 +29,7 @@ exports.overview = async (req, res, next) => {
     });
 
     res.json({
-      hospital: hospitalInfo(),
+      hospital: await getHospital(),
       stats: { doctors: doctors.length, bedsAvailable },
       departments: departments.map((d) => {
         const id = String(d._id);

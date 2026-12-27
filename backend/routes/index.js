@@ -7,6 +7,9 @@ const portal = require("../controllers/portalController");
 const staffUsers = require("../controllers/staffController");
 const billingCtl = require("../controllers/billingController");
 const doctorCtl = require("../controllers/doctorController");
+const reportsCtl = require("../controllers/reportsController");
+const settingsCtl = require("../controllers/settingsController");
+const Inventory = require("../models/Inventory");
 const { ownDoctorScope, forceOwnDoctor, ownOnly } = require("../middleware/doctorScope");
 const { getDashboard } = require("../controllers/dashboardController");
 
@@ -32,6 +35,7 @@ router.post("/auth/login", auth.login);
 router.post("/auth/register-patient", auth.registerPatient);
 router.post("/auth/register", protect, authorize("admin"), auth.register); // create staff accounts
 router.get("/auth/me", protect, auth.me);
+router.put("/account", protect, auth.updateAccount); // own name / password
 
 /* ---------- 2. Patient portal (role: patient) ---------- */
 router.get("/portal/me", ...patientOnly, portal.getMe);
@@ -59,6 +63,12 @@ router.post("/invoices", ...billing, billingCtl.create);
 router.put("/invoices/:id", ...billing, billingCtl.update);
 router.post("/invoices/:id/payments", ...billing, billingCtl.addPayment);
 router.post("/invoices/:id/void", protect, authorize("admin"), billingCtl.voidInvoice);
+
+// Reports and hospital settings: admin only
+router.get("/reports", protect, authorize("admin"), reportsCtl.overview);
+router.get("/reports/payments", protect, authorize("admin"), reportsCtl.payments);
+router.get("/settings/hospital", protect, authorize("admin"), settingsCtl.getHospital);
+router.put("/settings/hospital", protect, authorize("admin"), settingsCtl.updateHospital);
 
 // Staff login accounts: admin only
 router.get("/users", protect, authorize("admin"), staffUsers.list);
@@ -105,6 +115,14 @@ resource(
   ["admin", "doctor", "nurse"],
   ["admin", "doctor", "nurse"],
   { list: [ownDoctorScope], post: [forceOwnDoctor], put: [ownOnly(LabReport)] }
+);
+
+resource(
+  "inventory",
+  Inventory,
+  { searchFields: ["name", "supplier", "location"] },
+  ["admin", "pharmacist", "nurse"],
+  ["admin", "pharmacist", "nurse", "doctor"]
 );
 
 module.exports = router;

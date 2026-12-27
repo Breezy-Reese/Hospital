@@ -62,3 +62,31 @@ exports.login = async (req, res, next) => {
 };
 
 exports.me = (req, res) => res.json(publicUser(req.user));
+
+// Own account: change display name (staff) and/or password. Wrong current password is a 400, not a 401,
+// because the app signs people out on a 401.
+exports.updateAccount = async (req, res, next) => {
+  try {
+    const user = await User.findById(req.user._id).select("+password");
+    const { name, currentPassword, newPassword } = req.body;
+
+    if (name !== undefined && user.role !== "patient") {
+      const n = String(name).trim();
+      if (!n) return res.status(400).json({ message: "Your name can't be empty" });
+      user.name = n.slice(0, 100);
+    }
+    if (newPassword) {
+      if (!currentPassword || !(await user.matchPassword(currentPassword))) {
+        return res.status(400).json({ message: "Your current password is wrong" });
+      }
+      if (String(newPassword).length < 6) {
+        return res.status(400).json({ message: "The new password must be at least 6 characters" });
+      }
+      user.password = newPassword;
+    }
+    await user.save();
+    res.json(publicUser(user));
+  } catch (e) {
+    next(e);
+  }
+};

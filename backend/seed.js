@@ -11,6 +11,8 @@ const Record = require("./models/Record");
 const LabReport = require("./models/LabReport");
 const Invoice = require("./models/Invoice");
 const Counter = require("./models/Counter");
+const Inventory = require("./models/Inventory");
+const Setting = require("./models/Setting");
 
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const at = (days) => {
@@ -23,7 +25,7 @@ const at = (days) => {
 (async () => {
   await mongoose.connect(process.env.MONGO_URI);
   // WARNING: this wipes these collections. Don't run it on data you want to keep.
-  await Promise.all([User, Department, Doctor, Patient, Appointment, Bed, Medicine, Record, LabReport, Invoice, Counter].map((m) => m.deleteMany()));
+  await Promise.all([User, Department, Doctor, Patient, Appointment, Bed, Medicine, Record, LabReport, Invoice, Counter, Inventory, Setting].map((m) => m.deleteMany()));
 
   await User.create({ name: "Admin", email: "admin@hospital.com", password: "admin123", role: "admin" });
 
@@ -112,6 +114,13 @@ const at = (days) => {
     name: "Dr. A. Verma", email: "doctor@hospital.com", password: "doctor123",
     role: "doctor", doctor: doctors[0]._id,
   });
+
+  await Inventory.insertMany([
+    { name: "Surgical gloves (medium)", category: "medical_supplies", quantity: 40, unit: "boxes", reorderLevel: 20, location: "Store A" },
+    { name: "Syringes 5ml", category: "medical_supplies", quantity: 8, unit: "boxes", reorderLevel: 15, location: "Store A" },
+    { name: "Wheelchair", category: "equipment", quantity: 6, unit: "pcs", reorderLevel: 2, location: "Ward 1" },
+    { name: "Hand sanitiser 500ml", category: "cleaning", quantity: 55, unit: "bottles", reorderLevel: 20 },
+  ]);
 
   await Counter.create({ _id: "invoice", seq: 2 });
   await Invoice.create({

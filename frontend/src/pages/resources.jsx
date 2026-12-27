@@ -177,6 +177,27 @@ const labReports = {
   ],
 };
 
+const inventory = {
+  endpoint: "inventory", title: "Inventory", singular: "item",
+  columns: [
+    { label: "Item", render: (r) => <span className="font-semibold">{r.name}</span> },
+    { label: "Category", render: (r) => cap((r.category || "").replace("_", " ")) },
+    { label: "In stock", render: (r) => `${r.quantity}${r.unit ? " " + r.unit : ""}` },
+    { label: "Reorder level", key: "reorderLevel" },
+    { label: "Location", key: "location" },
+    { label: "Stock status", render: (r) => <Badge tone={r.quantity <= r.reorderLevel ? "pink" : "green"}>{r.quantity <= r.reorderLevel ? "Low stock" : "OK"}</Badge> },
+  ],
+  fields: [
+    { name: "name", label: "Item name", required: true },
+    { name: "category", label: "Category", options: ["medical_supplies", "equipment", "consumables", "cleaning", "other"] },
+    { name: "quantity", label: "Quantity in stock", type: "number" },
+    { name: "unit", label: "Unit (boxes, pcs, bottles...)" },
+    { name: "reorderLevel", label: "Reorder level", type: "number" },
+    { name: "supplier", label: "Supplier" },
+    { name: "location", label: "Storage location" },
+  ],
+};
+
 // key= forces a fresh page (state reset) when moving between resources
 export const PatientsPage = () => <ResourcePage key="patients" config={patients} />;
 export const AppointmentsPage = () => <ResourcePage key="appointments" config={appointments} />;
@@ -186,4 +207,5 @@ export const BedsPage = () => <ResourcePage key="beds" config={beds} />;
 export const RecordsPage = () => <ResourcePage key="records" config={records} />;
 export const StaffPage = () => <ResourcePage key="users" config={staffUsers} />;
 export const LabReportsPage = () => <ResourcePage key="lab-reports" config={labReports} />;
+export const InventoryPage = () => <ResourcePage key="inventory" config={inventory} />;
 export const PharmacyPage = () => <ResourcePage key="medicines" config={medicines} />;

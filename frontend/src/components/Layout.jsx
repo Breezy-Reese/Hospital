@@ -17,9 +17,9 @@ const NAV = [
   { to: "/billing", label: "Billing", icon: Receipt, roles: ["admin", "receptionist"] },
   { to: "/pharmacy", label: "Pharmacy", icon: Pill },
   { to: "/lab-reports", label: "Lab Reports", icon: FlaskConical, roles: ["admin", "doctor", "nurse"] },
-  { to: "/inventory", label: "Inventory", icon: Boxes },
+  { to: "/inventory", label: "Inventory", icon: Boxes, roles: ["admin", "pharmacist", "nurse", "doctor"] },
   { to: "/staff", label: "Staff", icon: UserCog, roles: ["admin"] },
-  { to: "/reports", label: "Reports", icon: BarChart3 },
+  { to: "/reports", label: "Reports", icon: BarChart3, roles: ["admin"] },
   { to: "/settings", label: "Settings", icon: Settings },
 ];
 

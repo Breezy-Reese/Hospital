@@ -31,11 +31,20 @@ export function AuthProvider({ children }) {
     return store(await api("/auth/register-patient", { method: "POST", body: payload }));
   }
 
+  // Keep the signed-in user's details in sync after they edit their own account
+  function updateUser(changes) {
+    setUser((u) => {
+      const next = { ...u, ...changes };
+      localStorage.setItem("hms_user", JSON.stringify(next));
+      return next;
+    });
+  }
+
   function logout() {
     localStorage.removeItem("hms_token");
     localStorage.removeItem("hms_user");
     setUser(null);
   }
 
-  return <Ctx.Provider value={{ user, login, signup, logout }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ user, login, signup, logout, updateUser }}>{children}</Ctx.Provider>;
 }
