@@ -22,7 +22,7 @@ const patients = {
     { name: "phone", label: "Phone" },
     { name: "address", label: "Address" },
     { name: "department", label: "Department", optionsFrom: "departments" },
-    { name: "admitted", label: "Currently admitted", type: "checkbox" },
+    { name: "admitted", label: "Currently admitted (unticking frees their bed)", type: "checkbox" },
   ],
 };
 
@@ -90,7 +90,7 @@ const beds = {
     { name: "ward", label: "Ward", required: true },
     { name: "number", label: "Bed number", required: true },
     { name: "status", label: "Status", options: ["available", "occupied", "maintenance"] },
-    { name: "patient", label: "Patient", optionsFrom: "patients" },
+    { name: "patient", label: "Patient (choosing one marks the bed occupied and admits them; clear it to free the bed)", optionsFrom: "patients" },
   ],
 };
 

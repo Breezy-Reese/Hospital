@@ -9,6 +9,7 @@ const billingCtl = require("../controllers/billingController");
 const doctorCtl = require("../controllers/doctorController");
 const reportsCtl = require("../controllers/reportsController");
 const settingsCtl = require("../controllers/settingsController");
+const bedCtl = require("../controllers/bedController");
 const Inventory = require("../models/Inventory");
 const { ownDoctorScope, forceOwnDoctor, ownOnly } = require("../middleware/doctorScope");
 const { getDashboard } = require("../controllers/dashboardController");
@@ -77,15 +78,18 @@ router.put("/users/:id", protect, authorize("admin"), staffUsers.update);
 router.delete("/users/:id", protect, authorize("admin"), staffUsers.remove);
 
 const resource = (path, Model, opts, writers = ["admin"], readers = STAFF, hooks = {}) => {
-  const c = crud(Model, opts);
+  const c = { ...crud(Model, opts), ...(hooks.handlers || {}) }; // handlers: custom create/update/remove
   router.get(`/${path}`, protect, authorize(...readers), ...(hooks.list || []), c.list);
   router.get(`/${path}/:id`, protect, authorize(...readers), c.get);
   router.post(`/${path}`, protect, authorize(...writers), ...(hooks.post || []), c.create);
   router.put(`/${path}/:id`, protect, authorize(...writers), ...(hooks.put || []), c.update);
-  router.delete(`/${path}/:id`, protect, authorize("admin"), c.remove);
+  router.delete(`/${path}/:id`, protect, authorize("admin"), ...(hooks.del || []), c.remove);
 };
 
-resource("patients", Patient, { populate: ["department"] }, ["admin", "receptionist", "nurse", "doctor"]);
+resource("patients", Patient, { populate: ["department"] }, ["admin", "receptionist", "nurse", "doctor"], STAFF, {
+  put: [bedCtl.releaseBedsOnDischarge],
+  del: [bedCtl.releaseBedsOnDelete],
+});
 resource("doctors", Doctor, { populate: ["department"] });
 resource("departments", Department);
 resource(
@@ -96,7 +100,9 @@ resource(
   STAFF,
   { list: [ownDoctorScope] }
 );
-resource("beds", Bed, { populate: ["patient"], searchFields: ["ward", "number"] }, ["admin", "nurse"]);
+resource("beds", Bed, { populate: ["patient"], searchFields: ["ward", "number"] }, ["admin", "nurse"], STAFF, {
+  handlers: { create: bedCtl.create, update: bedCtl.update, remove: bedCtl.remove },
+});
 resource("medicines", Medicine, {}, ["admin", "pharmacist"]);
 // Clinical data: only admin/doctor/nurse can read, only admin/doctor can write
 resource(

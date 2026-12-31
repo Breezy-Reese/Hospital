@@ -25,7 +25,7 @@ exports.register = async (req, res, next) => {
 exports.registerPatient = async (req, res, next) => {
   try {
     const { name, email, password, phone, age, gender } = req.body;
-    if (!name || !email || !password) {
+    if (![name, email, password].every((v) => typeof v === "string" && v.trim())) {
       return res.status(400).json({ message: "Name, email and password are required" });
     }
     if (password.length < 6) return res.status(400).json({ message: "Password must be at least 6 characters" });
@@ -48,6 +48,9 @@ exports.registerPatient = async (req, res, next) => {
 exports.login = async (req, res, next) => {
   try {
     const { email, password } = req.body;
+    if (typeof email !== "string" || typeof password !== "string") {
+      return res.status(400).json({ message: "Email and password are required" });
+    }
     const user = await User.findOne({ email: String(email || "").toLowerCase() }).select("+password");
     if (!user || !(await user.matchPassword(password))) {
       return res.status(401).json({ message: "Invalid email or password" });

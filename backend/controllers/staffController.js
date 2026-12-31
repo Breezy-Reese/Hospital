@@ -46,9 +46,9 @@ exports.list = async (req, res, next) => {
 exports.create = async (req, res, next) => {
   try {
     const { name, email, password, role } = req.body;
-    if (!name || !email) return res.status(400).json({ message: "Name and email are required" });
+    if (!name || typeof email !== "string" || !email) return res.status(400).json({ message: "Name and email are required" });
     if (!STAFF.includes(role)) return res.status(400).json({ message: "Choose a staff role" });
-    if (!password || password.length < 6) return res.status(400).json({ message: "Password must be at least 6 characters" });
+    if (typeof password !== "string" || password.length < 6) return res.status(400).json({ message: "Password must be at least 6 characters" });
     if (await User.findOne({ email: String(email).toLowerCase() })) {
       return res.status(400).json({ message: "Email already in use" });
     }

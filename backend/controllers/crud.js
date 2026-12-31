@@ -1,17 +1,21 @@
 // Reusable CRUD handlers so each resource stays tiny.
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 module.exports = (Model, { populate = [], searchFields = ["name"] } = {}) => ({
   list: async (req, res, next) => {
     try {
       const { search, page = 1, limit = 20, ...filters } = req.query;
       const query = { ...filters };
       if (search) {
-        query.$or = searchFields.map((f) => ({ [f]: new RegExp(search, "i") }));
+        const re = new RegExp(esc(String(search)), "i");
+        query.$or = searchFields.map((f) => ({ [f]: re }));
       }
-      const skip = (Number(page) - 1) * Number(limit);
-      let q = Model.find(query).sort({ createdAt: -1 }).skip(skip).limit(Number(limit));
+      const lim = Math.min(Math.max(Number(limit) || 20, 1), 500);
+      const pg = Math.max(Number(page) || 1, 1);
+      let q = Model.find(query).sort({ createdAt: -1 }).skip((pg - 1) * lim).limit(lim);
       populate.forEach((p) => (q = q.populate(p)));
       const [items, total] = await Promise.all([q, Model.countDocuments(query)]);
-      res.json({ items, total, page: Number(page), pages: Math.ceil(total / Number(limit)) });
+      res.json({ items, total, page: pg, pages: Math.ceil(total / lim) });
     } catch (e) {
       next(e);
     }

@@ -220,7 +220,7 @@ export default function Dashboard() {
                 ))}
               </tbody>
             </table>
-          </div> 
+          </div>
         </section>
 
         <section className="card p-5 lg:col-span-2">

@@ -34,11 +34,17 @@ const yes = (b) => (b ? "yes" : "NO");
   const doctors = await Doctor.find().populate("department", "name");
 
   console.log("\nDatabase");
+  console.log(`  Connected to: ${mongoose.connection.name} on ${mongoose.connection.host}`);
   if (!user) {
     console.log(`  No login with the email ${email}`);
   } else {
     console.log(`  Login: ${user.name} | role: ${user.role} | linked doctor: ${user.doctor ? user.doctor : "NONE"}`);
   }
+  const staff = await User.find({ role: { $ne: "patient" } }).sort({ createdAt: 1 });
+  console.log(`  Staff logins (${staff.length}):`);
+  staff.forEach((u) =>
+    console.log(`    ${u.email}  |  ${u.name}  |  ${u.role}  |  doctor link: ${u.doctor ? "yes" : "none"}`)
+  );
   console.log(`  Doctor profiles (${doctors.length}):`);
   doctors.forEach((d) => console.log(`    ${d._id}  ${d.name}  (${d.department?.name || "no department"})`));
 
@@ -57,7 +63,7 @@ const yes = (b) => (b ? "yes" : "NO");
   if (!hasField) console.log("  Replace backend/models/User.js with the new one, then restart the backend.");
   else if (!staffCtl) console.log("  Replace backend/controllers/staffController.js with the new one, then restart the backend.");
   else if (!routes) console.log("  Replace backend/routes/index.js with the new one, then restart the backend.");
-  else if (!user) console.log("  Check the email spelling, or create the doctor account on the Staff page.");
+  else if (!user) console.log("  No login has that email. Run the script again with the exact email from the Staff logins list above.");
   else if (user.role !== "doctor") console.log(`  This login's role is "${user.role}". Set it to Doctor on the Staff page.`);
   else if (doctors.length === 0) console.log("  There are no doctor profiles. Add one on the Doctors page first.");
   else if (!user.doctor) console.log("  Not linked. Either edit the account on the Staff page and pick a Doctor profile,\n  or run:  node check-doctor-link.js " + email + " <one of the ids above>");

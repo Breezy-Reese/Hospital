@@ -1,15 +1,6 @@
-# Hospital Management API
+# Hospital backend (Express + MongoDB)
 
-## Setup
-```bash
-cp .env.example .env     # then edit values
-npm install
-npm run seed             # demo data + admin@hospital.com / admin123
-npm run dev
-```
+See the main README in the project root for setup, accounts, tests and deployment.
 
-## Endpoints (all under /api, JWT required except auth)
-- POST /auth/login, POST /auth/register, GET /auth/me
-- GET  /dashboard            -> every stat/chart on the dashboard in one call
-- CRUD /patients /doctors /departments /appointments /beds /medicines
-  (list supports ?search=&page=&limit= and field filters like ?status=scheduled)
+Quick start: `cp .env.example .env`, edit `JWT_SECRET`, then `npm install`, `npm run seed`, `npm run dev`.
+Tests: `npm test`. API prefix: `/api`.

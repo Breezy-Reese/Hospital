@@ -3,50 +3,9 @@ import { useSearchParams } from "react-router-dom";
 import { Plus, Search, Pencil, Trash2, X } from "lucide-react";
 import { api } from "../api";
 import { useAuth } from "../context/AuthContext";
-import { localDateStr } from "../utils/dates";
+import { toForm, toPayload } from "../utils/formPayload.js";
 
 const getPath = (obj, path) => path.split(".").reduce((o, k) => (o == null ? o : o[k]), obj);
-
-// Appointments store times like "10:30 AM"; <input type="time"> works in "10:30" / "14:30".
-const to24 = (t) => {
-  const m = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(t || "");
-  if (!m) return t || "";
-  let h = Number(m[1]) % 12;
-  if (m[3].toUpperCase() === "PM") h += 12;
-  return `${String(h).padStart(2, "0")}:${m[2]}`;
-};
-const to12 = (t) => {
-  const m = /^(\d{2}):(\d{2})$/.exec(t || "");
-  if (!m) return t;
-  const h = Number(m[1]);
-  return `${String(h % 12 || 12).padStart(2, "0")}:${m[2]} ${h >= 12 ? "PM" : "AM"}`;
-};
-
-function toForm(fields, row) {
-  const f = {};
-  fields.forEach((fd) => {
-    let v = row ? row[fd.name] : undefined;
-    if (v && typeof v === "object" && v._id) v = v._id;
-    if (fd.type === "date" && v) v = String(v).slice(0, 10);
-    if (fd.type === "time12" && v) v = to24(v);
-    if (fd.type === "checkbox") v = v === undefined ? Boolean(fd.defaultValue) : Boolean(v);
-    if (!row && fd.defaultToday && !v) v = localDateStr();
-    f[fd.name] = v ?? (fd.type === "checkbox" ? false : "");
-  });
-  return f;
-}
-
-function toPayload(fields, form) {
-  const p = {};
-  fields.forEach((fd) => {
-    let v = form[fd.name];
-    if (v === "" || v == null) return;
-    if (fd.type === "number") v = Number(v);
-    if (fd.type === "time12") v = to12(v);
-    p[fd.name] = v;
-  });
-  return p;
-}
 
 const normalize = (opts = []) =>
   opts.map((o) => (typeof o === "string" ? { value: o, label: o.replace("_", " ") } : o));
@@ -147,7 +106,7 @@ export default function ResourcePage({ config }) {
     setSaving(true);
     setFormError("");
     try {
-      const body = toPayload(fields, form);
+      const body = toPayload(fields, form, Boolean(modal.editing));
       if (modal.editing) await api(`/${endpoint}/${modal.editing._id}`, { method: "PUT", body });
       else await api(`/${endpoint}`, { method: "POST", body });
       setModal(null);

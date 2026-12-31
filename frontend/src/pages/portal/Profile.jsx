@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import { api } from "../../api";
 
 const FIELDS = ["name", "email", "phone", "age", "gender", "address"];
+const bad = (m) => <p className="rounded-lg bg-pink-100 px-3 py-2 text-sm text-pink-700" role="alert">{m}</p>;
+const good = (m) => <p className="rounded-lg bg-emerald-100 px-3 py-2 text-sm font-semibold text-emerald-800" role="status">{m}</p>;
 
-export default function Profile() {
+function DetailsForm() {
   const [form, setForm] = useState(null);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
@@ -34,7 +36,7 @@ export default function Profile() {
     }
   }
 
-  if (!form) return error ? <p className="rounded-lg bg-pink-100 px-3 py-2 text-sm text-pink-700" role="alert">{error}</p> : <p className="text-slate-500">Loading…</p>;
+  if (!form) return error ? bad(error) : <p className="text-slate-500">Loading…</p>;
 
   return (
     <form onSubmit={onSubmit} className="card max-w-xl space-y-4 p-6">
@@ -64,9 +66,61 @@ export default function Profile() {
       <label className="block text-sm font-semibold">Address
         <input className="input mt-1" value={form.address} onChange={set("address")} />
       </label>
-      {error && <p className="rounded-lg bg-pink-100 px-3 py-2 text-sm text-pink-700" role="alert">{error}</p>}
-      {saved && <p className="rounded-lg bg-emerald-100 px-3 py-2 text-sm font-semibold text-emerald-800" role="status">Your details are saved.</p>}
+      {error && bad(error)}
+      {saved && good("Your details are saved.")}
       <button className="btn-primary" disabled={busy}>{busy ? "Saving…" : "Save changes"}</button>
     </form>
+  );
+}
+
+function PasswordForm() {
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [error, setError] = useState("");
+  const [done, setDone] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  async function onSubmit(e) {
+    e.preventDefault();
+    setError("");
+    setDone(false);
+    if (next !== confirm) return setError("The two new passwords don't match.");
+    setBusy(true);
+    try {
+      await api("/account", { method: "PUT", body: { currentPassword: current, newPassword: next } });
+      setCurrent(""); setNext(""); setConfirm("");
+      setDone(true);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={onSubmit} className="card max-w-xl space-y-4 p-6">
+      <h2 className="text-xl font-extrabold">Change your password</h2>
+      <input className="input" type="password" placeholder="Current password" autoComplete="current-password"
+        value={current} onChange={(e) => setCurrent(e.target.value)} required aria-label="Current password" />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <input className="input" type="password" placeholder="New password (6+ characters)" autoComplete="new-password" minLength={6}
+          value={next} onChange={(e) => setNext(e.target.value)} required aria-label="New password" />
+        <input className="input" type="password" placeholder="Repeat new password" autoComplete="new-password"
+          value={confirm} onChange={(e) => setConfirm(e.target.value)} required aria-label="Repeat new password" />
+      </div>
+      {error && bad(error)}
+      {done && good("Your password has been changed.")}
+      <button className="btn-primary" disabled={busy}>{busy ? "Saving…" : "Change password"}</button>
+    </form>
+  );
+}
+
+export default function Profile() {
+  return (
+    <div className="space-y-6">
+      <DetailsForm />
+      <PasswordForm />
+    </div>
   );
 }
